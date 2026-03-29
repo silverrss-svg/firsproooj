@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Финансовый навигатор PRO | Доступ только после регистрации</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-theme">
+<div class="app-wrapper">
+    <div class="top-bar">
+        <div class="logo-area">
+            <h1><i class="fas fa-chart-pie"></i> ФинансНавигатор PRO</h1>
+            <p>Калькуляторы + статистика + ипотека + рассрочка</p>
+        </div>
+        <div class="theme-controls">
+            <button id="themeToggleBtn" class="theme-toggle-btn">
+                <i class="fas fa-moon"></i> Тёмная тема
+            </button>
+            <div class="user-area" id="userArea">
+                <div class="user-greeting" id="userGreeting">Гость</div>
+                <button id="authActionBtn" class="login-reg-btn"><i class="fas fa-user-plus"></i> Вход / Регистрация</button>
+                <button id="logoutBtn" class="logout-btn hidden"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Баннер для незарегистрированных -->
+    <div id="guestBanner" class="welcome-banner">
+        <i class="fas fa-lock" style="font-size: 2rem; color: #1b7e6b;"></i>
+        <h2>🔐 Доступ к финансовым инструментам только для зарегистрированных пользователей</h2>
+        <p>Создайте аккаунт или войдите, чтобы пользоваться всеми калькуляторами, вести статистику и сохранять данные!</p>
+        <button id="bannerAuthBtn"><i class="fas fa-user-plus"></i> Зарегистрироваться / Войти</button>
+    </div>
+
+    <!-- Калькуляторы (будут скрыты для гостей) -->
+    <div id="calculatorsBlock" class="hidden">
+        <div class="calculators-grid">
+            <!-- Бюджет -->
+            <div class="card" id="cardBudget">
+                <div class="card-header"><i class="fas fa-chart-line"></i><h2>Баланс бюджета</h2></div>
+                <div class="input-group"><label>💰 Доход (₽)</label><input type="number" id="income" value="85000"></div>
+                <div class="input-group"><label>🛒 Расходы (₽)</label><input type="number" id="expenses" value="55000"></div>
+                <button id="calcBudgetBtn">Рассчитать остаток</button>
+                <div class="result" id="budgetResult">💰 Остаток: 30 000 ₽</div>
+            </div>
+            
+            <!-- Кредитный калькулятор -->
+            <div class="card" id="cardLoan">
+                <div class="card-header"><i class="fas fa-hand-holding-usd"></i><h2>Кредитный платёж</h2></div>
+                <div class="input-group"><label>Сумма (₽)</label><input type="number" id="loanAmount" value="500000"></div>
+                <div class="input-group"><label>Ставка (%)</label><input type="number" id="loanRate" value="12"></div>
+                <div class="input-group"><label>Срок (мес)</label><input type="number" id="loanTerm" value="24"></div>
+                <button id="calcLoanBtn">Рассчитать</button>
+                <div class="result" id="loanResult">📆 Платёж: 23 537 ₽</div>
+            </div>
+            
+            <!-- Ипотека -->
+            <div class="card" id="cardMortgage">
+                <div class="card-header"><i class="fas fa-home"></i><h2>Ипотечный калькулятор</h2></div>
+                <div class="input-group"><label>🏠 Стоимость недвижимости (₽)</label><input type="number" id="mortgagePrice" value="5000000"></div>
+                <div class="input-group"><label>💰 Первоначальный взнос (₽)</label><input type="number" id="mortgageDown" value="1000000"></div>
+                <div class="input-group"><label>📉 Годовая ставка (%)</label><input type="number" id="mortgageRate" value="10.5" step="0.1"></div>
+                <div class="input-group"><label>📅 Срок (лет)</label><input type="number" id="mortgageYears" value="20"></div>
+                <button id="calcMortgageBtn">Рассчитать ипотеку</button>
+                <div class="result" id="mortgageResult">🏡 Ежемесячный платёж: -- ₽</div>
+            </div>
+            
+            <!-- Рассрочка -->
+            <div class="card" id="cardInstall">
+                <div class="card-header"><i class="fas fa-calendar-alt"></i><h2>Калькулятор рассрочки</h2></div>
+                <div class="input-group"><label>🛍️ Сумма покупки (₽)</label><input type="number" id="installAmount" value="120000"></div>
+                <div class="input-group"><label>📆 Срок (месяцев)</label><input type="number" id="installMonths" value="6"></div>
+                <div class="input-group"><label>💸 Годовая ставка (%)</label><input type="number" id="installRate" value="0" step="0.1"></div>
+                <button id="calcInstallBtn">Рассчитать платёж</button>
+                <div class="result" id="installResult">📦 Ежемесячно: 20 000 ₽</div>
+            </div>
+            
+            <!-- Инвестиции -->
+            <div class="card" id="cardInvest">
+                <div class="card-header"><i class="fas fa-chart-simple"></i><h2>Инвестиции</h2></div>
+                <div class="input-group"><label>Начальный капитал (₽)</label><input type="number" id="investPrincipal" value="100000"></div>
+                <div class="input-group"><label>Ежемес. пополнение (₽)</label><input type="number" id="monthlyAdd" value="5000"></div>
+                <div class="input-group"><label>Доходность (% год)</label><input type="number" id="yearReturn" value="10" step="0.1"></div>
+                <div class="input-group"><label>Лет</label><input type="number" id="yearsInvest" value="5"></div>
+                <button id="calcInvestBtn">Рассчитать</button>
+                <div class="result" id="investResult">📈 Итог: ~480 000 ₽</div>
+            </div>
+            
+            <!-- Копилка цели -->
+            <div class="card" id="cardGoal">
+                <div class="card-header"><i class="fas fa-piggy-bank"></i><h2>Копилка цели</h2></div>
+                <div class="input-group"><label>Цель (₽)</label><input type="number" id="goalAmount" value="300000"></div>
+                <div class="input-group"><label>Срок (мес)</label><input type="number" id="goalMonths" value="12"></div>
+                <div class="input-group"><label>Уже есть (₽)</label><input type="number" id="currentSavings" value="50000"></div>
+                <button id="calcGoalBtn">Сколько в месяц</button>
+                <div class="result" id="goalResult">🎯 Нужно: 20 833 ₽/мес</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок статистики (будет скрыт для гостей) -->
+    <div id="statsBlock" class="hidden">
+        <div class="stats-section">
+            <div class="stats-header">
+                <h3><i class="fas fa-chart-bar"></i> Статистика доходов и расходов</h3>
+                <div class="income-expense-form">
+                    <div class="input-group">
+                        <label>Тип</label>
+                        <select id="transType">
+                            <option value="income">💰 Доход</option>
+                            <option value="expense">💸 Расход</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Сумма (₽)</label>
+                        <input type="number" id="transAmount" placeholder="Сумма">
+                    </div>
+                    <div class="input-group">
+                        <label>Категория</label>
+                        <input type="text" id="transCategory" placeholder="Зарплата/Еда">
+                    </div>
+                    <button id="addTransactionBtn"><i class="fas fa-plus"></i> Добавить</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="statsChart" width="400" height="250"></canvas>
+            </div>
+            <div id="transactionsList" class="transactions-list">
+                <div class="transaction-item">📊 Добавьте операции для статистики</div>
+            </div>
+            <button id="resetStatsBtn" style="background:#e07c4c; margin-top:10px;"><i class="fas fa-trash-alt"></i> Сбросить статистику</button>
+        </div>
+    </div>
+
+    <!-- Советы (доступны всем) -->
+    <div class="tips-section">
+        <div class="tips-header">
+            <h3><i class="fas fa-lightbulb"></i> Финансовые советы</h3>
+            <button id="randomTipBtn" class="random-btn"><i class="fas fa-sync-alt"></i> Другой совет</button>
+        </div>
+        <div id="tipsContainer">
+            <div class="tip-card"><i class="fas fa-sparkle"></i> Загружаем...</div>
+        </div>
+    </div>
+    
+    <div class="footer-note">
+        <i class="fas fa-lock"></i> Для доступа ко всем функциям сайта необходима регистрация. Советы доступны всем.
+    </div>
+</div>
+
+<!-- Модалка авторизации -->
+<div id="authModal" class="modal">
+    <div class="modal-card">
+        <span class="close-modal" id="closeModalBtn">&times;</span>
+        <h3 id="modalTitle">Регистрация / Вход</h3>
+        <input type="text" id="authLogin" placeholder="Логин (мин. 2 символа)" style="width:100%; margin-bottom:12px; padding:10px; border-radius:40px;">
+        <input type="password" id="authPassword" placeholder="Пароль (мин. 2 символа)" style="width:100%; margin-bottom:12px; padding:10px; border-radius:40px;">
+        <button id="submitAuthBtn">Зарегистрироваться</button>
+        <div id="authMessage" style="color:#e07c4c; margin-top:12px; text-align:center;"></div>
+        <div class="switch-modal" id="switchAuthMode" style="text-align:center; margin-top:12px; cursor:pointer; color:#1b7e6b;">Уже есть аккаунт? Войти</div>
+    </div>
+</div>
+
+<script>
+    // ========== УПРАВЛЕНИЕ ТЕМОЙ ==========
+    function initTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.remove('light-theme');
+            document.body.classList.add('dark-theme');
+            updateThemeButton('dark');
+        } else {
+            document.body.classList.remove('dark-theme');
+            document.body.classList.add('light-theme');
+            updateThemeButton('light');
+        }
+    }
+    
+    function updateThemeButton(theme) {
+        const btn = document.getElementById('themeToggleBtn');
+        if (theme === 'dark') {
+            btn.innerHTML = '<i class="fas fa-sun"></i> Светлая тема';
+        } else {
+            btn.innerHTML = '<i class="fas fa-moon"></i> Тёмная тема';
+        }
+    }
+    
+    function toggleTheme() {
+        if (document.body.classList.contains('light-theme')) {
+            document.body.classList.remove('light-theme');
+            document.body.classList.add('dark-theme');
+            localStorage.setItem('theme', 'dark');
+            updateThemeButton('dark');
+        } else {
+            document.body.classList.remove('dark-theme');
+            document.body.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+            updateThemeButton('light');
+        }
+        if (chartInstance) renderChart();
+    }
+    
+    // ========== УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ И ДОСТУПОМ ==========
+    let currentUser = null;
+    let statsData = { incomeTotal: 0, expenseTotal: 0, transactions: [] };
+    let chartInstance = null;
+    
+    function getUsers(){ return JSON.parse(localStorage.getItem('finance_users') || '{}'); }
+    function saveUsers(obj){ localStorage.setItem('finance_users', JSON.stringify(obj)); }
+    
+    function loadUserStats() {
+        if(!currentUser) return;
+        const key = `finance_stats_${currentUser.login}`;
+        const saved = localStorage.getItem(key);
+        if(saved) {
+            try{
+                statsData = JSON.parse(saved);
+                if(!statsData.transactions) statsData.transactions = [];
+                if(statsData.incomeTotal===undefined) statsData.incomeTotal=0;
+                if(statsData.expenseTotal===undefined) statsData.expenseTotal=0;
+            }catch(e){ resetStatsToDefault(); }
+        } else { resetStatsToDefault(); }
+        updateStatsUI();
+    }
+    
+    function resetStatsToDefault() {
+        statsData = { incomeTotal: 0, expenseTotal: 0, transactions: [] };
+        if(currentUser) saveStatsToUser();
+        updateStatsUI();
+    }
+    
+    function saveStatsToUser() {
+        if(!currentUser) return;
+        localStorage.setItem(`finance_stats_${currentUser.login}`, JSON.stringify(statsData));
+    }
+    
+    function addTransaction(type, amount, category) {
+        if(!currentUser) return false;
+        if(!amount || amount<=0) { alert("Введите сумму >0"); return false; }
+        const num = parseFloat(amount);
+        if(type === 'income') statsData.incomeTotal += num;
+        else statsData.expenseTotal += num;
+        statsData.transactions.unshift({ 
+            type, 
+            amount: num, 
+            category: category || (type==='income'?'Доход':'Расход'), 
+            date: new Date().toLocaleString() 
+        });
+        if(statsData.transactions.length > 30) statsData.transactions.pop();
+        saveStatsToUser();
+        updateStatsUI();
+        return true;
+    }
+    
+    function deleteTransaction(index) {
+        if(!currentUser) return;
+        const tx = statsData.transactions[index];
+        if(tx.type === 'income') statsData.incomeTotal -= tx.amount;
+        else statsData.expenseTotal -= tx.amount;
+        statsData.transactions.splice(index,1);
+        saveStatsToUser();
+        updateStatsUI();
+    }
+    
+    function updateStatsUI() {
+        if(!currentUser) return;
+        renderChart();
+        renderTransactionsList();
+        document.getElementById('transAmount').value = '';
+        document.getElementById('transCategory').value = '';
+    }
+    
+    function renderChart() {
+        if(!currentUser) return;
+        const ctx = document.getElementById('statsChart').getContext('2d');
+        const incomeVal = statsData.incomeTotal || 0;
+        const expenseVal = statsData.expenseTotal || 0;
+        if(chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { 
+                labels: ['Доходы', 'Расходы'], 
+                datasets: [{ 
+                    label: 'Сумма (₽)', 
+                    data: [incomeVal, expenseVal], 
+                    backgroundColor: ['#1b7e6b', '#e07c4c'], 
+                    borderRadius: 12 
+                }] 
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: true, 
+                plugins: { legend: { position: 'top' } } 
+            }
+        });
+    }
+    
+    function renderTransactionsList() {
+        if(!currentUser) return;
+        const container = document.getElementById('transactionsList');
+        if(!statsData.transactions.length) { 
+            container.innerHTML = '<div class="transaction-item">📭 Нет операций. Добавьте первую!</div>'; 
+            return; 
+        }
+        container.innerHTML = statsData.transactions.map((tx, idx) => `
+            <div class="transaction-item">
+                <span><i class="fas ${tx.type==='income'?'fa-arrow-up text-success':'fa-arrow-down text-danger'}"></i> ${tx.category} : ${tx.amount.toLocaleString()} ₽ (${tx.date})</span>
+                <span class="delete-trans" data-idx="${idx}"><i class="fas fa-trash-alt"></i></span>
+            </div>
+        `).join('');
+        document.querySelectorAll('.delete-trans').forEach(el => {
+            el.addEventListener('click', (e) => { 
+                const idx = parseInt(el.dataset.idx); 
+                deleteTransaction(idx); 
+            });
+        });
+    }
+    
+    // Управление видимостью контента в зависимости от авторизации
+    function updateAccessBasedOnAuth() {
+        const guestBanner = document.getElementById('guestBanner');
+        const calculatorsBlock = document.getElementById('calculatorsBlock');
+        const statsBlock = document.getElementById('statsBlock');
+        const userGreeting = document.getElementById('userGreeting');
+        const authBtn = document.getElementById('authActionBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        if(currentUser) {
+            guestBanner.classList.add('hidden');
+            calculatorsBlock.classList.remove('hidden');
+            statsBlock.classList.remove('hidden');
+            userGreeting.innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.login}`;
+            authBtn.innerHTML = '<i class="fas fa-user-check"></i> Аккаунт активен';
+            authBtn.classList.add('hidden');
+            logoutBtn.classList.remove('hidden');
+            loadUserStats();
+        } else {
+            guestBanner.classList.remove('hidden');
+            calculatorsBlock.classList.add('hidden');
+            statsBlock.classList.add('hidden');
+            userGreeting.innerHTML = `<i class="fas fa-user-friends"></i> Гость (требуется регистрация)`;
+            authBtn.innerHTML = '<i class="fas fa-user-plus"></i> Вход / Регистрация';
+            authBtn.classList.remove('hidden');
+            logoutBtn.classList.add('hidden');
+        }
+    }
+    
+    function logout(){ 
+        currentUser = null; 
+        localStorage.removeItem('finance_current_user'); 
+        updateAccessBasedOnAuth();
+    }
+    
+    let authMode = 'register';
+    function openAuthModal(mode){ 
+        authMode = mode; 
+        document.getElementById('modalTitle').innerText = mode==='login'?'🔐 Вход':'📝 Регистрация'; 
+        document.getElementById('submitAuthBtn').innerText = mode==='login'?'Войти':'Зарегистрироваться'; 
+        document.getElementById('switchAuthMode').innerText = mode==='login'?'Нет аккаунта? Зарегистрироваться':'Уже есть аккаунт? Войти'; 
+        document.getElementById('authMessage').innerText = '';
+        document.getElementById('authModal').style.display='flex'; 
+    }
+    
+    function closeModal(){ document.getElementById('authModal').style.display='none'; }
+    
+    function handleAuth(){
+        const login = document.getElementById('authLogin').value.trim();
+        const pwd = document.getElementById('authPassword').value.trim();
+        const msgDiv = document.getElementById('authMessage');
+        if(login.length<2 || pwd.length<2){ msgDiv.innerText='Логин/пароль мин. 2 символа'; return; }
+        const users = getUsers();
+        
+        if(authMode === 'register'){
+            if(users[login]){ msgDiv.innerText='Пользователь уже существует'; return; }
+            users[login] = { password: btoa(pwd) };
+            saveUsers(users);
+            currentUser = { login };
+            localStorage.setItem('finance_current_user', JSON.stringify(currentUser));
+            updateAccessBasedOnAuth();
+            closeModal();
+        } else {
+            if(!users[login]){ msgDiv.innerText='Пользователь не найден'; return; }
+            if(users[login].password !== btoa(pwd)){ msgDiv.innerText='Неверный пароль'; return; }
+            currentUser = { login };
+            localStorage.setItem('finance_current_user', JSON.stringify(currentUser));
+            updateAccessBasedOnAuth();
+            closeModal();
+        }
+    }
+    
+    // ========== КАЛЬКУЛЯТОРЫ ==========
+    function calcMortgage(){
+        if(!currentUser) return;
+        let price = parseFloat(document.getElementById('mortgagePrice').value)||0;
+        let down = parseFloat(document.getElementById('mortgageDown').value)||0;
+        let rate = parseFloat(document.getElementById('mortgageRate').value)||0;
+        let years = parseFloat(document.getElementById('mortgageYears').value)||1;
+        if(price<=0){ document.getElementById('mortgageResult').innerHTML='❌ Введите стоимость'; return; }
+        let loanAmount = price - down;
+        if(loanAmount<=0){ document.getElementById('mortgageResult').innerHTML='✅ Первый взнос покрывает всю сумму!'; return; }
+        let months = years*12;
+        let monthlyRate = rate/100/12;
+        let payment;
+        if(monthlyRate===0) payment = loanAmount/months;
+        else payment = loanAmount * monthlyRate / (1 - Math.pow(1+monthlyRate, -months));
+        let totalPay = payment*months;
+        document.getElementById('mortgageResult').innerHTML = `🏡 Ежемес. платёж: ${payment.toLocaleString('ru-RU',{maximumFractionDigits:2})} ₽<br>📊 Общая сумма: ${totalPay.toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽, Переплата: ${(totalPay-loanAmount).toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽`;
+    }
+    
+    function calcInstallment(){
+        if(!currentUser) return;
+        let amount = parseFloat(document.getElementById('installAmount').value)||0;
+        let months = parseInt(document.getElementById('installMonths').value)||1;
+        let rateYear = parseFloat(document.getElementById('installRate').value)||0;
+        if(amount<=0){ document.getElementById('installResult').innerHTML='❌ Сумма покупки >0'; return; }
+        let monthlyRate = rateYear/100/12;
+        let payment;
+        if(monthlyRate===0) payment = amount/months;
+        else payment = amount * monthlyRate / (1 - Math.pow(1+monthlyRate, -months));
+        let total = payment*months;
+        document.getElementById('installResult').innerHTML = `📦 Ежемесячный платёж: ${payment.toLocaleString('ru-RU',{maximumFractionDigits:2})} ₽<br>💸 Общая сумма: ${total.toLocaleString('ru-RU',{maximumFractionDigits:2})} ₽, переплата: ${(total-amount).toLocaleString('ru-RU',{maximumFractionDigits:2})} ₽`;
+    }
+    
+    function updateBudget(){ 
+        if(!currentUser) return;
+        let inc=parseFloat(document.getElementById('income').value)||0; 
+        let exp=parseFloat(document.getElementById('expenses').value)||0; 
+        let bal=inc-exp; 
+        document.getElementById('budgetResult').innerHTML = bal>=0?`✅ Остаток: ${bal.toLocaleString()} ₽`:`⚠️ Дефицит: ${Math.abs(bal).toLocaleString()} ₽`; 
+    }
+    
+    function calcLoan(){ 
+        if(!currentUser) return;
+        let amt=parseFloat(document.getElementById('loanAmount').value)||0; 
+        let r=parseFloat(document.getElementById('loanRate').value)||0; 
+        let m=parseInt(document.getElementById('loanTerm').value)||1; 
+        let mr=r/100/12; 
+        let pay=mr===0?amt/m:amt*mr/(1-Math.pow(1+mr,-m)); 
+        let total=pay*m; 
+        document.getElementById('loanResult').innerHTML=`💸 Платёж: ${pay.toLocaleString('ru-RU',{maximumFractionDigits:2})} ₽<br>Переплата: ${(total-amt).toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽`; 
+    }
+    
+    function calcInvestment(){ 
+        if(!currentUser) return;
+        let p=parseFloat(document.getElementById('investPrincipal').value)||0; 
+        let m=parseFloat(document.getElementById('monthlyAdd').value)||0; 
+        let r=parseFloat(document.getElementById('yearReturn').value)||0; 
+        let y=parseFloat(document.getElementById('yearsInvest').value)||0; 
+        let months=y*12; 
+        let mr=r/100/12; 
+        let f=mr===0?p+m*months:p*Math.pow(1+mr,months)+m*(Math.pow(1+mr,months)-1)/mr; 
+        let inv=p+m*months; 
+        document.getElementById('investResult').innerHTML=`📈 Итог: ${f.toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽, доход: ${(f-inv).toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽`; 
+    }
+    
+    function calcGoal(){ 
+        if(!currentUser) return;
+        let g=parseFloat(document.getElementById('goalAmount').value)||0; 
+        let m=parseInt(document.getElementById('goalMonths').value)||1; 
+        let cur=parseFloat(document.getElementById('currentSavings').value)||0; 
+        if(cur>=g){ document.getElementById('goalResult').innerHTML='🎉 Цель достигнута!'; return; } 
+        let need=(g-cur)/m; 
+        document.getElementById('goalResult').innerHTML=`🎯 Нужно откладывать: ${need.toLocaleString('ru-RU',{maximumFractionDigits:2})} ₽/мес`; 
+    }
+    
+    const tips = [
+        "📘 50/30/20: 50% нужды, 30% желания, 20% сбережения",
+        "🏦 Подушка безопасности: 3-6 месяцев",
+        "📉 Сложный процент — сила инвестора",
+        "💳 Отслеживайте мелкие траты",
+        "🏠 Ипотека: первый взнос >20% снижает ставку",
+        "📦 Рассрочка 0% выгоднее кредита, если нет скрытых комиссий",
+        "🔄 Рефинансируйте кредиты",
+        "📈 Диверсификация портфеля снижает риски",
+        "💰 Платите себе сначала",
+        "🎓 Инвестируйте в знания"
+    ];
+    
+    function randomTip(){ 
+        let idx=Math.floor(Math.random()*tips.length); 
+        document.getElementById('tipsContainer').innerHTML=`<div class="tip-card"><i class="fas fa-lightbulb"></i> ${tips[idx]}</div>`; 
+    }
+    
+    // ========== ЗАГРУЗКА ==========
+    function loadSession() {
+        const saved = localStorage.getItem('finance_current_user');
+        if(saved){ currentUser = JSON.parse(saved); }
+        else { currentUser = null; }
+        updateAccessBasedOnAuth();
+    }
+    
+    window.onload = () => {
+        initTheme();
+        document.getElementById('themeToggleBtn').onclick = toggleTheme;
+        loadSession();
+        
+        // Привязываем калькуляторы (только если пользователь авторизован, они будут работать)
+        document.getElementById('calcBudgetBtn').onclick = updateBudget;
+        document.getElementById('calcLoanBtn').onclick = calcLoan;
+        document.getElementById('calcInvestBtn').onclick = calcInvestment;
+        document.getElementById('calcGoalBtn').onclick = calcGoal;
+        document.getElementById('calcMortgageBtn').onclick = calcMortgage;
+        document.getElementById('calcInstallBtn').onclick = calcInstallment;
+        
+        document.getElementById('addTransactionBtn').onclick = () => { 
+            if(!currentUser) return;
+            let type = document.getElementById('transType').value; 
+            let amt = parseFloat(document.getElementById('transAmount').value); 
+            let cat = document.getElementById('transCategory').value || (type==='income'?'Доход':'Покупка'); 
+            if(amt>0) addTransaction(type,amt,cat); 
+            else alert('Введите сумму'); 
+        };
+        
+        document.getElementById('resetStatsBtn').onclick = () => { 
+            if(!currentUser) return;
+            if(confirm('Сбросить всю статистику?')){ resetStatsToDefault(); } 
+        };
+        
+        document.getElementById('randomTipBtn').onclick = randomTip;
+        randomTip();
+        
+        // Модалка и авторизация
+        const modal = document.getElementById('authModal');
+        document.getElementById('authActionBtn').onclick = () => openAuthModal('register');
+        document.getElementById('bannerAuthBtn').onclick = () => openAuthModal('register');
+        document.getElementById('logoutBtn').onclick = logout;
+        document.getElementById('closeModalBtn').onclick = closeModal;
+        document.getElementById('submitAuthBtn').onclick = handleAuth;
+        document.getElementById('switchAuthMode').onclick = () => { 
+            let newMode = authMode === 'register' ? 'login' : 'register'; 
+            openAuthModal(newMode); 
+        };
+        window.onclick = (e) => { if(e.target === modal) closeModal(); };
+    };
+</script>
+</body>
+</html>
